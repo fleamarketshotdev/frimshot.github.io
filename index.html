@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frimshot - フリマ撮影＆在庫管理アプリ</title>
+  <meta name="description" content="フリマ出品を、もっとはやく、もっと美しく。撮影・背景除去・在庫管理を1つのアプリで。完全オフライン動作。">
+  <meta property="og:title" content="Frimshot - フリマ撮影＆在庫管理">
+  <meta property="og:description" content="撮影から在庫管理、PC連携まで、すべて1つのアプリで完結。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://frimshot.github.io/">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --navy: #1A1A2E;
+      --gold: #BA7517;
+      --green: #3B6D11;
+      --offwhite: #F7F6F3;
+      --ink: #0F0F0F;
+      --muted: #6B6B6B;
+      --border: #E8E7E4;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+                   "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--offwhite);
+      color: var(--ink);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* === Header === */
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 80px 24px 100px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 50%,
+        rgba(186, 117, 23, 0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .logo {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      opacity: 0.7;
+      margin-bottom: 28px;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin-bottom: 18px;
+    }
+    .tagline {
+      font-size: clamp(15px, 2.5vw, 18px);
+      opacity: 0.85;
+      max-width: 540px;
+      margin: 0 auto 36px;
+    }
+    .download-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      background: white;
+      color: var(--navy);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      transition: transform 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    /* === Sections === */
+    section {
+      padding: 80px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h2 {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 520px;
+      margin: 0 auto 48px;
+    }
+
+    /* === Features Grid === */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .feature {
+      background: white;
+      padding: 28px 24px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+    .feature h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .feature p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* === Plans === */
+    .plans-bg { background: white; }
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .plan {
+      padding: 24px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: white;
+      position: relative;
+    }
+    .plan.recommended {
+      border-color: var(--gold);
+      border-width: 2px;
+      box-shadow: 0 8px 24px rgba(186, 117, 23, 0.12);
+    }
+    .plan-badge {
+      position: absolute;
+      top: -10px;
+      left: 16px;
+      background: var(--gold);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .plan-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .plan-price {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: -0.02em;
+    }
+    .plan-trial {
+      display: inline-block;
+      font-size: 10px;
+      color: var(--green);
+      background: rgba(59, 109, 17, 0.1);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .plan-features {
+      list-style: none;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .plan-features li {
+      padding: 4px 0;
+    }
+    .plan-features li::before {
+      content: '✓ ';
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* === Privacy Section === */
+    .privacy {
+      background: var(--navy);
+      color: white;
+      padding: 80px 24px;
+      text-align: center;
+    }
+    .privacy h2 { color: white; }
+    .privacy .lock-icon { font-size: 48px; margin-bottom: 16px; }
+    .privacy-points {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 32px;
+      max-width: 800px;
+      margin: 40px auto 0;
+    }
+    .privacy-point {
+      text-align: left;
+    }
+    .privacy-point-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .privacy-point h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .privacy-point p {
+      font-size: 12px;
+      opacity: 0.7;
+      line-height: 1.6;
+    }
+
+    /* === Footer === */
+    footer {
+      background: white;
+      padding: 48px 24px 32px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .footer-links a {
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: none;
+      padding: 4px 8px;
+    }
+    .footer-links a:hover {
+      color: var(--gold);
+    }
+    .copyright {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      section { padding: 60px 20px; }
+      header { padding: 60px 20px 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero -->
+  <header>
+    <div class="logo">🌸 Frimshot</div>
+    <h1>フリマ出品を、<br>もっとはやく、もっと美しく。</h1>
+    <p class="tagline">
+      撮影・背景除去・在庫管理・PC連携を1つに。<br>
+      完全オフライン動作で、データもプライバシーもあなたの手の中に。
+    </p>
+    <div class="download-row">
+      <a href="#" class="btn">📱 App Store</a>
+      <a href="#" class="btn">🤖 Google Play</a>
+    </div>
+  </header>
+
+  <!-- Features -->
+  <section id="features">
+    <h2>できること</h2>
+    <p class="section-sub">フリマ出品に必要な機能を、ぜんぶ1つのアプリに。</p>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">📸</div>
+        <h3>ガイド付き撮影</h3>
+        <p>15カテゴリ・103ステップの撮影ガイド。シルエットに合わせて撮るだけで、誰でもプロ品質に。</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">✨</div>
+        <h3>背景を自動除去</h3>
+        <p>白抜き・ぼかしを1〜2秒で。完全オフライン処理だから、月額費用もかかりません。</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">📏</div>
+        <h3>寸法・傷テンプレ</h3>
+        <p>カテゴリ別の寸法項目・傷の位置と状態を選ぶだけ。説明文の作成時間を1/3に。</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">🏷️</div>
+        <h3>OCR自動入力</h3>
+        <p>タグや箱のラベルを撮影すると、品番・メーカー・サイズを自動入力。</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">📦</div>
+        <h3>在庫管理</h3>
+        <p>価格履歴・併売管理・スタッフ別の集計。すべてローカルDBで完結。</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">📤</div>
+        <h3>ZIP一括共有</h3>
+        <p>写真+テキスト+CSVをZIPでまとめてPCへ。クラウド連携なし、共有シート経由で。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plans -->
+  <section class="plans-bg">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <h2>料金プラン</h2>
+      <p class="section-sub">無料から始められて、必要に応じてアップグレード。</p>
+
+      <div class="plans">
+        <div class="plan">
+          <div class="plan-name">無料プラン</div>
+          <div class="plan-price">¥0</div>
+          <ul class="plan-features">
+            <li>1日3件まで撮影</li>
+            <li>基本機能すべて</li>
+            <li>背景除去・OCR対応</li>
+          </ul>
+        </div>
+
+        <div class="plan">
+          <div class="plan-name">ライト（月額）</div>
+          <div class="plan-price">¥390<span style="font-size:12px;color:var(--muted)">/月</span></div>
+          <span class="plan-trial">3日間無料</span>
+          <ul class="plan-features">
+            <li>1日5件まで撮影</li>
+            <li>寸法・傷テンプレ</li>
+            <li>ZIP共有・テンプレコピー</li>
+          </ul>
+        </div>
+
+        <div class="plan">
+          <div class="plan-name">ライト（年額）</div>
+          <div class="plan-price">¥3,900<span style="font-size:12px;color:var(--muted)">/年</span></div>
+          <span class="plan-trial">3日間無料 ・ 2ヶ月分お得</span>
+          <ul class="plan-features">
+            <li>1日5件まで撮影</li>
+            <li>月あたり¥325相当</li>
+            <li>長期利用におすすめ</li>
+          </ul>
+        </div>
+
+        <div class="plan recommended">
+          <span class="plan-badge">おすすめ</span>
+          <div class="plan-name">ビジネス（月額）</div>
+          <div class="plan-price" style="color:var(--gold)">¥2,980<span style="font-size:12px;color:var(--muted)">/月</span></div>
+          <span class="plan-trial">初月無料</span>
+          <ul class="plan-features">
+            <li>撮影件数 無制限</li>
+            <li>スタッフ管理</li>
+            <li>優先サポート</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section class="privacy">
+    <div class="lock-icon">🔒</div>
+    <h2>あなたのデータは、あなたのもの。</h2>
+    <p style="opacity: 0.85; margin-top: 12px;">
+      Frimshotはサーバーを持ちません。完全オフライン動作です。
+    </p>
+
+    <div class="privacy-points">
+      <div class="privacy-point">
+        <div class="privacy-point-icon">📵</div>
+        <h4>サーバー不使用</h4>
+        <p>データを外部に送信しないから、機密性の高い在庫データも安心。</p>
+      </div>
+
+      <div class="privacy-point">
+        <div class="privacy-point-icon">🔋</div>
+        <h4>オフラインで動く</h4>
+        <p>電波の悪い倉庫でもバックヤードでも、いつでもどこでも使える。</p>
+      </div>
+
+      <div class="privacy-point">
+        <div class="privacy-point-icon">🚫</div>
+        <h4>広告ゼロ</h4>
+        <p>本アプリは広告を表示しません。データの追跡も一切行いません。</p>
+      </div>
+
+      <div class="privacy-point">
+        <div class="privacy-point-icon">💰</div>
+        <h4>維持費ゼロ運営</h4>
+        <p>サーバー不使用だから運営コスト最小。料金が安く抑えられています。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-links">
+      <a href="terms.html">利用規約</a>
+      <a href="privacy.html">プライバシーポリシー</a>
+      <a href="commerce.html">特定商取引法に基づく表記</a>
+      <a href="mailto:fleamarketshot.dev@gmail.com">お問い合わせ</a>
+    </div>
+    <p class="copyright">
+      🌸 Frimshot Project &copy; 2026<br>
+      <span style="opacity:0.6">Made with Claude × Gemini</span>
+    </p>
+  </footer>
+
+</body>
+</html>
